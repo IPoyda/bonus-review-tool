@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Bonus Review 2026</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { border-bottom: 1px solid #ddd; padding: 0.5rem; text-align: left; vertical-align: top; }
+    .budget { margin: 0.5rem 0 1.5rem; }
+    .bar { background: #eee; height: 12px; border-radius: 6px; overflow: hidden; width: 400px; }
+    .bar div { background: #2e7d32; height: 100%; }
+    .status-approved { color: #2e7d32; font-weight: bold; }
+    .status-pending { color: #b26a00; }
+    input[type=number] { width: 7rem; }
+    input[type=text] { width: 18rem; }
+    .error { color: #c62828; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bonus Review 2026</h1>
+    <label>View as
+      <select id="viewAs">
+        <option value="manager|maya.chen@example.com">Maya Chen (Payments)</option>
+        <option value="manager|tom.okafor@example.com">Tom Okafor (Growth)</option>
+        <option value="manager|lena.novak@example.com">Lena Novak (Data)</option>
+        <option value="people|priya.shah@example.com">People Team</option>
+      </select>
+    </label>
+  </header>
+
+  <input id="search" placeholder="Search by name..." />
+  <div id="budgets"></div>
+  <div id="error" class="error"></div>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Team</th><th>Title</th><th>Salary</th><th>Rating</th><th>Bonus</th><th>Justification</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+<script>
+  const viewAs = document.getElementById('viewAs');
+  const search = document.getElementById('search');
+
+  function headers() {
+    const [role, email] = viewAs.value.split('|');
+    return { 'Content-Type': 'application/json', 'X-Role': role, 'X-User-Email': email };
+  }
+
+  function money(n) {
+    return n == null ? '' : '$' + Number(n).toLocaleString();
+  }
+
+  async function loadBudgets(employees) {
+    const teamIds = [...new Set(employees.map(e => e.team_id))];
+    let html = '';
+    for (const id of teamIds) {
+      const b = await (await fetch('/api/teams/' + id + '/budget', { headers: headers() })).json();
+      const used = Number(b.approved) + Number(b.pending);
+      const pct = Math.min(100, (used / Number(b.bonus_budget)) * 100);
+      html += '<div class="budget"><strong>' + b.name + '</strong>: ' + money(used) + ' of ' + money(b.bonus_budget) +
+        ' (' + money(b.approved) + ' approved, ' + money(b.pending) + ' pending)' +
+        '<div class="bar"><div style="width:' + pct + '%"></div></div></div>';
+    }
+    document.getElementById('budgets').innerHTML = html;
+  }
+
+  async function load() {
+    document.getElementById('error').innerText = '';
+    const res = await fetch('/api/employees?search=' + search.value, { headers: headers() });
+    const employees = await res.json();
+    const isPeople = viewAs.value.startsWith('people');
+
+    let html = '';
+    for (const e of employees) {
+      html += '<tr>' +
+        '<td>' + e.name + '</td>' +
+        '<td>' + e.team_name + '</td>' +
+        '<td>' + e.title + '</td>' +
+        '<td>' + money(e.base_salary) + '</td>' +
+        '<td>' + e.rating + '</td>' +
+        '<td><input type="number" id="amt-' + e.id + '" value="' + (e.bonus || '') + '"></td>' +
+        '<td><input type="text" id="just-' + e.id + '" value="' + (e.justification || '').replace(/"/g, '&quot;') + '">' +
+        '<div><small>' + (e.justification || '') + '</small></div></td>' +
+        '<td class="status-' + e.bonus_status + '">' + (e.bonus_status || '') + '</td>' +
+        '<td><button onclick="save(' + e.id + ')">Save</button>' +
+        (isPeople && e.bonus_status === 'pending' ? ' <button onclick="approve(' + e.allocation_id + ')">Approve</button>' : '') +
+        '</td></tr>';
+    }
+    document.getElementById('rows').innerHTML = html;
+    loadBudgets(employees);
+  }
+
+  async function save(id) {
+    const body = {
+      employee_id: id,
+      amount: Number(document.getElementById('amt-' + id).value),
+      justification: document.getElementById('just-' + id).value,
+    };
+    const res = await fetch('/api/allocations', { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) document.getElementById('error').innerText = data.error;
+    load();
+  }
+
+  async function approve(allocationId) {
+    await fetch('/api/allocations/' + allocationId + '/approve', { headers: headers() });
+    load();
+  }
+
+  viewAs.onchange = load;
+  search.oninput = load;
+  load();
+</script>
+</body>
+</html>

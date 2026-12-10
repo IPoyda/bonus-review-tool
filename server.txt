@@ -1,0 +1,166 @@
+// Bonus Review Tool - built with Replit AI
+// v3 (the one that works!!)
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const { Pool } = require('pg');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.static(__dirname));
+
+const pool = new Pool({
+  connectionString:
+    process.env.DATABASE_URL || 'postgres://bonusadmin:Bonus2026!@localhost:5432/bonuses',
+});
+
+const CYCLE = '2026';
+const MAX_BONUS_PCT = 0.15;
+const PEOPLE_TEAM_KEY = process.env.PEOPLE_TEAM_KEY || 'letmein';
+
+// who is using the app (set by the "View as" dropdown on the page)
+function currentUser(req) {
+  return {
+    email: req.headers['x-user-email'] || 'unknown',
+    role: req.headers['x-role'] || 'manager',
+  };
+}
+
+app.get('/api/me', (req, res) => {
+  res.json(currentUser(req));
+});
+
+app.get('/api/teams', async (req, res) => {
+  const result = await pool.query('SELECT * FROM teams ORDER BY name');
+  res.json(result.rows);
+});
+
+app.get('/api/teams/:id/budget', async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT t.id, t.name, t.bonus_budget,
+              COALESCE(SUM(a.amount) FILTER (WHERE a.status = 'approved'), 0) AS approved,
+              COALESCE(SUM(a.amount) FILTER (WHERE a.status = 'pending'), 0) AS pending
+         FROM teams t
+         LEFT JOIN employees e ON e.team_id = t.id
+         LEFT JOIN allocations a ON a.employee_id = e.id AND a.cycle = $2
+        WHERE t.id = $1
+        GROUP BY t.id`,
+      [req.params.id, CYCLE]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/employees', async (req, res) => {
+  const user = currentUser(req);
+  const search = req.query.search || '';
+
+  let sql = `SELECT e.*, t.name AS team_name, t.manager_email,
+                    a.id AS allocation_id, a.amount AS bonus, a.status AS bonus_status, a.justification
+               FROM employees e
+               JOIN teams t ON t.id = e.team_id
+               LEFT JOIN allocations a ON a.employee_id = e.id AND a.cycle = '${CYCLE}'
+              WHERE e.name ILIKE '%${search}%'`;
+  if (user.role !== 'people') {
+    sql += ` AND t.manager_email = '${user.email}'`;
+  }
+  sql += ' ORDER BY t.name, e.name';
+
+  try {
+    const result = await pool.query(sql);
+    console.log('loaded employees', result.rows);
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message, sql });
+  }
+});
+
+app.get('/api/employees/:id', async (req, res) => {
+  const result = await pool.query('SELECT * FROM employees WHERE id = $1', [req.params.id]);
+  res.json(result.rows[0]);
+});
+
+app.post('/api/allocations', async (req, res) => {
+  const user = currentUser(req);
+  const { employee_id, amount, justification } = req.body;
+
+  try {
+    const empResult = await pool.query(
+      `SELECT e.*, t.bonus_budget
+         FROM employees e
+         JOIN teams t ON t.id = e.team_id
+        WHERE e.id = $1`,
+      [employee_id]
+    );
+    const emp = empResult.rows[0];
+    if (!emp) return res.status(404).json({ error: 'employee not found' });
+
+    if (amount > emp.base_salary * MAX_BONUS_PCT) {
+      return res.status(400).json({ error: 'Bonus is more than 15% of salary' });
+    }
+
+    // make sure the team doesn't go over budget
+    const usedResult = await pool.query(
+      `SELECT SUM(a.amount) AS used
+         FROM allocations a
+         JOIN employees e ON e.id = a.employee_id
+        WHERE e.team_id = $1 AND a.cycle = $2 AND a.employee_id <> $3`,
+      [emp.team_id, CYCLE, employee_id]
+    );
+    const used = usedResult.rows[0].used || 0;
+    if (used + amount > emp.bonus_budget) {
+      return res.status(400).json({ error: 'Team is over budget' });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO allocations (employee_id, cycle, amount, justification, status, created_by)
+       VALUES ($1, $2, $3, $4, 'pending', $5)
+       ON CONFLICT (employee_id, cycle)
+       DO UPDATE SET amount = EXCLUDED.amount,
+                     justification = EXCLUDED.justification,
+                     status = 'pending',
+                     updated_at = now()
+       RETURNING *`,
+      [employee_id, CYCLE, amount, justification, user.email]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message, stack: err.stack });
+  }
+});
+
+// People team approve from the page, or from the link in the reminder email
+app.get('/api/allocations/:id/approve', async (req, res) => {
+  const user = currentUser(req);
+  if (user.role !== 'people' && req.query.key !== PEOPLE_TEAM_KEY) {
+    return res.status(403).send('People team only');
+  }
+  await pool.query(
+    `UPDATE allocations SET status = 'approved', updated_at = now() WHERE id = ${req.params.id}`
+  );
+  res.send('Approved!');
+});
+
+// CSV for payroll
+app.get('/api/export.csv', async (req, res) => {
+  if (req.query.key !== PEOPLE_TEAM_KEY) return res.status(401).send('nope');
+  const result = await pool.query(
+    `SELECT e.name, e.email, t.name AS team, e.base_salary, a.amount AS bonus, a.status
+       FROM employees e
+       JOIN teams t ON t.id = e.team_id
+       LEFT JOIN allocations a ON a.employee_id = e.id AND a.cycle = '${CYCLE}'
+      ORDER BY t.name, e.name`
+  );
+  const lines = ['name,email,team,base_salary,bonus,status'];
+  for (const row of result.rows) lines.push(Object.values(row).join(','));
+  res.type('text/csv').send(lines.join('\n'));
+});
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => {
+  console.log('Bonus tool running on http://localhost:' + port);
+});
