@@ -33,7 +33,7 @@ const block = (reason) => {
 const relLower = rel.toLowerCase();
 const base = path.posix.basename(relLower);
 if ((base === '.env' || base.startsWith('.env.')) && base !== '.env.example') {
-  block(`"${rel}" may contain secrets. Edit env/.env.example instead and let humans manage real .env files.`);
+  block(`"${rel}" may contain secrets. Edit .env.example instead and let humans manage real .env files.`);
 }
 
 if (relLower === 'legacy' || relLower.startsWith('legacy/')) {

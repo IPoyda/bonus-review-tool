@@ -49,7 +49,7 @@ services:
 
 **Compose rules.** Images are pinned by multi-arch digest. The app is published on `127.0.0.1` only, because the dev-stub login must not be reachable from the network. Databases are not published. The one-shot `migrate` service disables the image healthcheck. Compose runs MySQL only; PostgreSQL runs only in the integration suite (ADR-0007 amendment).
 
-**Env files.** `env/.env.example` lists every variable from SPEC-002, with safe local values and comments. Real `.env` files are git-ignored. Compose sets local, throwaway credentials inline.
+**Env files.** `.env.example` (repository root) lists every variable from SPEC-002, with safe local values and comments. Real `.env` files are git-ignored. Compose sets local, throwaway credentials inline.
 
 **Repository layout.** As in [`architecture.md` §8](../architecture.md#8-source-tree). Empty module folders are not committed.
 
@@ -58,7 +58,7 @@ services:
 - [x] **AC-001.1** On a clean clone, `npm ci && npm run check` passes. *(Proven by command: the CI `check` job and `npm run ci:local`.)*
 - [x] **AC-001.2** A file that imports `src/modules/bonus/services/*` from another module fails `npm run lint`, with a boundaries error. *(`test/unit/tooling/boundaries.test.ts`, using fixtures, plus a layer-direction case.)*
 - [x] **AC-001.3** `docker build .` produces an image that runs as a non-root user (`docker run … id -u` ≠ 0) and contains no `src/`, tests or dev dependencies. *(Proven by command: the CI `image` job builds the image; the non-root user and its contents were checked with `docker run`.)*
-- [x] **AC-001.4** `docker compose config` validates. `git ls-files` contains no `.env` file other than `env/.env.example`. The credentials in `docker-compose.yml` are local, throwaway values and are commented as such. *(Proven by command: `docker compose up` in the CI `e2e-compose` job fails on an invalid file; `.gitignore` excludes `.env`, and gitleaks scans the history for secrets.)*
+- [x] **AC-001.4** `docker compose config` validates. `git ls-files` contains no `.env` file other than `.env.example`. The credentials in `docker-compose.yml` are local, throwaway values and are commented as such. *(Proven by command: `docker compose up` in the CI `e2e-compose` job fails on an invalid file; `.gitignore` excludes `.env`, and gitleaks scans the history for secrets.)*
 - [x] **AC-001.5** The prototype files exist only under `legacy/` and are excluded from build, lint and Docker context. Tested in `test/unit/tooling/repository-layout.test.ts`.
 
 ## 4. Next Immediate Step

@@ -1,6 +1,6 @@
 # SPEC-017: CI pipeline and supply chain
 
-- **Status:** Implemented. Every job passes locally (`npm run ci:local`); the first GitHub run follows the public push.
+- **Status:** Implemented. Every job passes on GitHub (first run green) and locally (`npm run ci:local`).
 - **Milestone:** M8
 - **Covers:** E3, R5, P3, S6 (secret scanning), S13 (dependencies)
 - **Depends on:** SPEC-001, SPEC-004, SPEC-005
@@ -65,7 +65,7 @@ It can be re-run against the same stack.
 
 ## 3. Success Criteria
 
-- [x] **AC-017.1** `npm run ci:local` passes with Docker running, with every job green. The same jobs run on GitHub once the remote exists *(pending the push)*.
+- [x] **AC-017.1** `npm run ci:local` passes with Docker running, with every job green. The same jobs passed on GitHub on the first push.
 - [x] **AC-017.2** The integration run cannot skip MySQL:
   - global setup always starts both databases;
   - `R5 / AC-017.2` asserts MySQL 8.4 and PostgreSQL 16 by `SELECT VERSION()`;
@@ -84,4 +84,4 @@ It can be re-run against the same stack.
 
 ## 4. Next Immediate Step
 
-After the public push, confirm the first GitHub run matches `ci:local`, and require the `check`, `integration` and `e2e-compose` jobs in branch protection.
+Require the `check`, `integration` and `e2e-compose` jobs in branch protection.

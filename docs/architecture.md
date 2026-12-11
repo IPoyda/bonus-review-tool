@@ -159,6 +159,6 @@ migrations/      paired SQL files in mysql/ and postgres/, one statement each
 public/          the UI (ES modules, no build step)
 test/            unit/ · integration/ (both databases) · e2e/ (Compose smoke) · helpers/ · fixtures/
 scripts/ci/      local.mjs (`npm run ci:local`); scan.mjs and pinned scanner images, shared with CI
-env/             .env.example, the configuration reference
+.env.example     the configuration reference
 legacy/          the original prototype, read-only
 ```

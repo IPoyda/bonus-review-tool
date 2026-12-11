@@ -58,7 +58,7 @@ Builders are partners. The People team's prototype worked and was liked; it lack
 ## 4. Shared pieces, built once
 
 - **Login.** One OIDC integration for all internal tools ([ADR-0003](../adr/0003-auth-stub-and-oidc.md)). If login happens at the edge (ALB OIDC or a proxy), each app must still verify the signed identity token. An app that trusts a forwarded header recreates this prototype's worst finding (S1).
-- **CI.** This repository's workflow and scanners (`.github/workflows/ci.yml`, `scripts/ci/`, `.github/dependabot.yml`) become a reusable workflow. So far it has run only through `npm run ci:local`.
+- **CI.** This repository's workflow and scanners (`.github/workflows/ci.yml`, `scripts/ci/`, `.github/dependabot.yml`) become a reusable workflow.
 - **Logging.** The redacting logger and its error serializer, as a small shared package.
 - **Deployment.** The [E6 design](../operations/kubernetes-aws.md) becomes one chart shared by every hardened tool.
 

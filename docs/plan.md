@@ -59,7 +59,7 @@ How a migration with real data would run (change data capture, reconciliation, a
 - M9a is the README with every section the assignment requires: setup, tests, issues fixed and remaining, decisions, AI usage. ✅ Done; every link, test ID and figure in it was checked against the repository.
 - M9b covers the remaining written extensions (Kubernetes/AWS, the playbook for the next prototypes).
 - M6 is cut. M8's metrics part (SPEC-016) is withdrawn; E4 is met by structured logs and health checks.
-- **What actually happened:** M7, M9a and M8 are done, in that order. The push has not happened yet: the repository has no remote, so the CI workflow has run only through `npm run ci:local`. M9b (E6, E7) is written.
+- **What actually happened:** M7, M9a and M8 are done, in that order. M9b (E6, E7) is written. The repository is public on GitHub, and the CI workflow passed there on its first run.
 
 ## 8. Resolved defaults
 

@@ -8,6 +8,18 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    # Pinned on purpose; a major bump needs a planned migration, not an automatic PR:
+    # TypeScript 7 and ESLint 10 do not work with typescript-eslint and the import resolver yet (ADR-0006),
+    # and @types/node must match the Node 24 runtime.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -17,9 +29,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Node 24 is the LTS line the app targets (engines: >=24 <25); odd majors are not LTS.
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
   # Compose database images. Testcontainers must use the same images (test/unit/tooling/images.test.ts),
   # so a bump here fails CI until test/helpers/images.ts is updated with it.
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    # MySQL 8.4 is the LTS release the code is tested against; moving to a newer series is a planned change.
+    ignore:
+      - dependency-name: mysql
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']

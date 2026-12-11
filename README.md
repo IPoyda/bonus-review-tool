@@ -1,5 +1,7 @@
 # Bonus Review Tool
 
+[![CI](https://github.com/IPoyda/bonus-review-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/IPoyda/bonus-review-tool/actions/workflows/ci.yml)
+
 Managers enter yearly bonuses for their team. The People team approves them and exports them for payroll. The tool handles **salaries and bonuses**, which are confidential.
 
 This repository hardens an AI-built prototype that worked but had never been reviewed (Node/Express + PostgreSQL, one server file and one HTML page). It now runs on **MySQL** and starts with one `docker compose up`. Tests on real databases prove the business rules. The security problems that mattered are fixed, and the ones left are listed with reasons. The prototype is the first commit (`chore: import original prototype as baseline`) and stays unchanged in [`legacy/`](legacy/), so every change reads as a diff against it.
@@ -30,7 +32,7 @@ Open <http://localhost:3000> and pick a user. Login is a development stub (see [
 2. **Priya Shah (People team)** sees every team and approves pending bonuses, but cannot edit them. Approve Ben, open his **History**, then **Export payroll CSV**. The CSV holds approved bonuses only.
 3. The seeded justification `Led the <b>card payments</b> migration` shows the markup as text. It is the stored-XSS fixture.
 
-Configuration is validated at startup and documented in [`env/.env.example`](env/.env.example). Every credential in `docker-compose.yml` is a local, throwaway value.
+Configuration is validated at startup and documented in [`.env.example`](.env.example). Every credential in `docker-compose.yml` is a local, throwaway value.
 
 ## Test it
 
@@ -78,7 +80,7 @@ The full review, with severity, file:line and status, is in [`docs/security/find
 | Remaining                                                                                                               | Why it is acceptable now                                                                                                                         | What production needs                                                                                               |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | Login is a **dev stub**: pick a user                                                                                    | SSO is not available in the assignment. Configuration refuses the stub when `NODE_ENV=production`, and Compose publishes the app on `127.0.0.1` only. | OIDC ([ADR-0003](docs/adr/0003-auth-stub-and-oidc.md)). With `AUTH_MODE=oidc` the app refuses to start today (fails closed). |
-| CI has run only through `npm run ci:local`                                                                              | The repository has no remote yet; the workflow runs from the first push                                                                          | Require `check`, `integration` and `e2e-compose` in branch protection                                               |
+| Branch protection is not set up | One contributor so far | Require `check`, `integration` and `e2e-compose` to pass before merging |
 | Rate limits are in memory, on the login and payroll export endpoints only                                               | Single instance                                                                                                                                  | A shared store (for example Redis) and limits at the gateway                                                         |
 | MySQL connections do not use TLS | Compose runs on a local network | TLS with the RDS CA bundle, required in production ([E6](docs/operations/kubernetes-aws.md#before-go-live)) |
 | CI scans the image but does not publish it | No registry yet | A publish job that pushes the scanned image by digest ([E6](docs/operations/kubernetes-aws.md#before-go-live)) |
@@ -165,7 +167,7 @@ AI agents wrote most of the code and documents in this repository. I directed th
 | --- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | E1  | Audit trail: who changed a bonus, from what, and when  | **Done.** `allocation_history` written in the same transaction; history panel in the UI; every payroll export logged                                                 |
 | E2  | SSO (OIDC)                                             | **Designed** in [ADR-0003](docs/adr/0003-auth-stub-and-oidc.md); the stub fails closed in production                                                                 |
-| E3  | CI with tests against MySQL and scanning               | **Done**: lint, types, unit tests and coverage, integration on both databases, Compose smoke test on MySQL, `npm audit`, gitleaks, Trivy, Dependabot. Passes locally |
+| E3  | CI with tests against MySQL and scanning               | **Done**: lint, types, unit tests and coverage, integration on both databases, Compose smoke test on MySQL, `npm audit`, gitleaks, Trivy, Dependabot. Green on GitHub and in `npm run ci:local` |
 | E4  | Structured logging, health/metrics                     | **Done.** pino JSON logs with redaction, `/healthz`, `/readyz`. No `/metrics` endpoint (see _What remains_)                                                          |
 | E5  | Last year's bonus next to this year's                  | **Done** (API and UI column)                                                                                                                                         |
 | E6 | Deploying on Kubernetes and AWS | **Written:** [EKS, RDS MySQL, Secrets Manager, migrations as a Job, probes, alerts](docs/operations/kubernetes-aws.md) |
