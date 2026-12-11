@@ -1,0 +1,7 @@
+# Every change needs a review from the owner (SPEC-017). Paths that hold security decisions are listed
+# separately, so that adding a second owner for them later is a one-line change.
+*                     @IPoyda
+/src/modules/auth/    @IPoyda
+/src/middlewares/     @IPoyda
+/migrations/          @IPoyda
+/.github/             @IPoyda

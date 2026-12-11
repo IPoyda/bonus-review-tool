@@ -1,0 +1,25 @@
+# Weekly dependency updates (SPEC-017). Every update arrives as a pull request and passes full CI.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  # The Dockerfile's base image. Its digest pin is updated together with the tag.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  # Compose database images. Testcontainers must use the same images (test/unit/tooling/images.test.ts),
+  # so a bump here fails CI until test/helpers/images.ts is updated with it.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly

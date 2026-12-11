@@ -1,0 +1,67 @@
+# Local stack: the application and a seeded MySQL database (ADR-0007).
+#   docker compose up                    # app + MySQL on http://localhost:3000
+#   APP_PORT=8080 docker compose up      # if port 3000 is taken
+#
+# All credentials below are LOCAL, THROWAWAY values for development only. They are not used
+# anywhere else. The databases are not published on the host, and the app is published on
+# 127.0.0.1 only, because the dev-stub login lets anyone who can reach it act as any user.
+
+name: bonus-review-tool
+
+x-db-urls: &db-urls
+  # allowPublicKeyRetrieval: local Docker network only (MySQL 8.4 caching_sha2_password without TLS).
+  # Production uses TLS instead; the app refuses this flag when NODE_ENV=production (SPEC-002, V9).
+  MYSQL_URL: mysql://bonus_app:local-dev-only-mysql@mysql:3306/bonuses?allowPublicKeyRetrieval=true
+
+services:
+  mysql:
+    image: mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    environment:
+      MYSQL_DATABASE: bonuses
+      MYSQL_USER: bonus_app
+      MYSQL_PASSWORD: local-dev-only-mysql
+      MYSQL_ROOT_PASSWORD: local-dev-only-root
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  # One-shot: applies migrations and seeds to MySQL, then exits (SPEC-004).
+  migrate:
+    build: .
+    image: bonus-review-tool:local
+    command: ['node', 'dist/cli/migrate.js', '--dialect', 'mysql', '--seed']
+    # One-shot job: the image's HTTP healthcheck does not apply.
+    healthcheck:
+      disable: true
+    environment:
+      <<: *db-urls
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: 'no'
+
+  app:
+    build: .
+    image: bonus-review-tool:local
+    environment:
+      <<: *db-urls
+      NODE_ENV: development
+      PORT: '3000'
+      LOG_LEVEL: info
+      # Origins the UI may be opened from (comma-separated, SPEC-002).
+      APP_ORIGIN: http://localhost:${APP_PORT:-3000},http://127.0.0.1:${APP_PORT:-3000}
+      AUTH_MODE: dev-stub
+      SESSION_SECRET: local-dev-only-session-secret-not-for-production
+      DB_DIALECT: mysql
+    ports:
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  mysql-data:

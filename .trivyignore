@@ -1,0 +1,2 @@
+# Accepted Trivy findings (SPEC-017). Every entry needs a reason, a link to a finding or ADR, and an
+# expiry date (`exp:YYYY-MM-DD`), after which Trivy reports it again.

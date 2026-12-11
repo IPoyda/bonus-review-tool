@@ -1,0 +1,14 @@
+# Generated or vendored
+node_modules/
+dist/
+coverage/
+package-lock.json
+
+# The original prototype is kept byte-for-byte as a review baseline
+legacy/
+
+# Markdown is hand-formatted (aligned tables, stable diffs in docs)
+*.md
+
+# SQL migrations are hand-written per dialect
+migrations/**/*.sql

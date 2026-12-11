@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bonus Review</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Bonus Review <span id="cycle"></span></h1>
+      <div class="session">
+        <label>
+          Sign in as (dev stub)
+          <select id="user"></select>
+        </label>
+        <span id="whoami" class="hint"></span>
+        <button type="button" id="logout" hidden>Log out</button>
+      </div>
+    </header>
+
+    <main id="main" hidden>
+      <div class="toolbar">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search by name…"
+          maxlength="100"
+          aria-label="Search by name"
+        />
+        <button type="button" id="export" hidden>Export payroll CSV</button>
+      </div>
+      <p id="message" role="status"></p>
+      <p id="error" class="error" role="alert"></p>
+      <section id="budgets" aria-label="Team budgets"></section>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Team</th>
+            <th>Title</th>
+            <th>Salary</th>
+            <th>Rating</th>
+            <th>Last year</th>
+            <th>Bonus</th>
+            <th>Justification</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <section id="history" hidden aria-live="polite">
+        <h2>History <button type="button" id="history-close">Close</button></h2>
+        <div id="history-body"></div>
+      </section>
+    </main>
+
+    <p id="signed-out" class="hint">Pick a user above to sign in.</p>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+# Allow-list: only what the image build needs enters the Docker context (SPEC-001, AC-001.3/5).
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src/**
+!public/**
+!migrations/**
+src/**/*.test.ts
