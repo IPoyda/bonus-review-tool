@@ -58,7 +58,12 @@ export interface AllocationHistoryEntryDto {
   readonly occurredAt: string;
 }
 
-export function createReviewService(deps: BonusServiceDeps) {
+export interface ReviewService {
+  sheet(principal: Principal, search: string): Promise<ReviewSheetDto>;
+  history(principal: Principal, allocationIdParam: string): Promise<AllocationHistoryEntryDto[]>;
+}
+
+export function createReviewService(deps: BonusServiceDeps): ReviewService {
   const repo = deps.repository;
   const read = scopeTo<BonusTables>(deps.read.db);
   const money = (cents: Cents) => centsToNumber(cents);

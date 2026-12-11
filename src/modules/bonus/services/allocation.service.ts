@@ -15,7 +15,11 @@ export interface SaveAllocationCommand {
   readonly expectedVersion?: number;
 }
 
-export function createAllocationService(deps: BonusServiceDeps) {
+export interface AllocationService {
+  save(principal: Principal, employeeIdParam: string, cmd: SaveAllocationCommand): Promise<AllocationDto>;
+}
+
+export function createAllocationService(deps: BonusServiceDeps): AllocationService {
   const repo = deps.repository;
 
   return {

@@ -2,11 +2,15 @@ import type { RequestHandler } from 'express';
 import { z } from 'zod';
 
 import { AppError } from '../../../shared/errors.js';
-import type { createPayrollService } from '../services/payroll.service.js';
+import type { PayrollService } from '../services/payroll.service.js';
 
 const ExportBody = z.object({ cycle: z.string().max(16).optional() }).strict();
 
-export function createExportController(payroll: ReturnType<typeof createPayrollService>) {
+export interface ExportController {
+  readonly create: RequestHandler;
+}
+
+export function createExportController(payroll: PayrollService): ExportController {
   const create: RequestHandler = async (req, res) => {
     if (req.principal === undefined) {
       throw new AppError('UNAUTHENTICATED', 'Authentication required');

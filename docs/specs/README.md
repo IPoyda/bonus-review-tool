@@ -39,6 +39,7 @@ It contains no implementation code. Specs are written and reviewed **before** th
 | [015](SPEC-015-frontend-hardening.md) | Frontend hardening | M7 | S4, C7, E5 | Implemented |
 | [016](../archive/specs/SPEC-016-metrics.md) | Metrics | M8 | E4 | Withdrawn (ADR-0007), archived |
 | [017](SPEC-017-ci-and-supply-chain.md) | CI pipeline and supply chain | M8 | E3, R5, P3, S13 | Implemented |
+| [018](SPEC-018-named-service-and-controller-types.md) | Named service and controller types | Post-M9 | ADR-0001, ADR-0008 | Implemented |
 
 ## Shared contracts
 

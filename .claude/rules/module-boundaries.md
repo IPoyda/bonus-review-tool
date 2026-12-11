@@ -37,6 +37,11 @@ Every module must be extractable into its own service without rewriting its serv
   | `services/` | Use cases: authorization with `Principal`, rules, `UnitOfWork`, audit entries. No `req` or `res`. |
   | `model/` | Pure types and functions. No imports from `db/`, `repositories/` or Node I/O. |
   | `repositories/` | Interface + Kysely implementation. No business rules. |
+- **Services and controllers are factory functions that return a named interface** ([ADR-0008](../../docs/adr/0008-factories-with-named-interfaces.md), SPEC-018):
+  - the file exports the interface next to the factory, e.g. `createAllocationService(deps: BonusServiceDeps): AllocationService`;
+  - consumers import the interface with `import type`. Lint rejects `ReturnType<typeof create…>` and an exported factory without a return type (`test/unit/tooling/named-types.test.ts`);
+  - controller members are `readonly` `RequestHandler` properties; wrap a service method in an arrow function before passing it as a callback (`unbound-method`);
+  - no classes and no DI container.
 - **`index.ts` exports** the module factory, its public API types, and its router. Nothing else.
 - **Every module has an `AGENTS.md`** with its invariants, owned tables and public API. Update it when any of those change.
 - **New modules** are created with `/new-module`, so they all keep the same shape.

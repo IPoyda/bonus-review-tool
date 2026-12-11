@@ -11,7 +11,18 @@ import {
 } from '../model/directory.js';
 import type { DirectoryRepository } from '../repositories/directory.repository.js';
 
-export function createDirectoryService(deps: { read: DatabaseHandle; repository: DirectoryRepository }) {
+export interface DirectoryService {
+  getTeamsManagedBy(userId: UserId): Promise<readonly TeamSummary[]>;
+  listTeams(scope: TeamScope): Promise<readonly TeamSummary[]>;
+  listEmployees(scope: TeamScope, search?: string): Promise<readonly EmployeeRecord[]>;
+  getEmployee(id: EmployeeId): Promise<EmployeeRecord | null>;
+  getEmployees(ids: readonly EmployeeId[]): Promise<ReadonlyMap<EmployeeId, EmployeeRecord>>;
+}
+
+export function createDirectoryService(deps: {
+  read: DatabaseHandle;
+  repository: DirectoryRepository;
+}): DirectoryService {
   const db = scopeTo<OrganizationTables>(deps.read.db);
   const repo = deps.repository;
 
@@ -49,5 +60,3 @@ export function createDirectoryService(deps: { read: DatabaseHandle; repository:
     },
   };
 }
-
-export type DirectoryService = ReturnType<typeof createDirectoryService>;

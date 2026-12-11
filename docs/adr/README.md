@@ -17,3 +17,4 @@ Rules:
 | [0005](0005-uuidv7-identifiers.md) | Application-generated UUIDv7 identifiers | Accepted |
 | [0006](0006-tech-stack.md) | Tech stack | Accepted |
 | [0007](0007-direct-mysql-cutover.md) | Direct switch to MySQL; keep the code dual-dialect; no dual-write | Accepted |
+| [0008](0008-factories-with-named-interfaces.md) | Factory functions with named interfaces for services and controllers | Accepted |

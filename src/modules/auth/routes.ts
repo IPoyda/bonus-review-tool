@@ -1,10 +1,10 @@
 import { Router, type RequestHandler } from 'express';
 
 import { rateLimit } from '../../middlewares/rate-limit.js';
-import type { createAuthController } from './controllers/auth.controller.js';
+import type { AuthController } from './controllers/auth.controller.js';
 
 export function createAuthRouter(
-  controller: ReturnType<typeof createAuthController>,
+  controller: AuthController,
   options: { devStub: boolean; authenticate: RequestHandler; loginRateLimitPerMinute: number },
 ): Router {
   const router = Router();

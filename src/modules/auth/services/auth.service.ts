@@ -19,9 +19,18 @@ export interface AuthServiceDeps {
   readonly sessionTtlMinutes: number;
 }
 
+export interface AuthService {
+  listDevUsers(): Promise<DevUserDto[]>;
+  login(userIdInput: unknown): Promise<{ token: string; maxAgeSeconds: number }>;
+  resolve(token: string): Promise<Principal | null>;
+  logout(principal: Principal): Promise<void>;
+  getPrincipal(userId: UserId): Promise<Principal | null>;
+  getUsers(ids: readonly UserId[]): Promise<ReadonlyMap<UserId, { displayName: string }>>;
+}
+
 const toPrincipal = (user: User): Principal => ({ userId: user.id, email: user.email, role: user.role });
 
-export function createAuthService(deps: AuthServiceDeps) {
+export function createAuthService(deps: AuthServiceDeps): AuthService {
   const db = scopeTo<AuthTables>(deps.db);
   const nowSeconds = () => Math.floor(deps.clock().getTime() / 1000);
 
@@ -78,5 +87,3 @@ export function createAuthService(deps: AuthServiceDeps) {
     },
   };
 }
-
-export type AuthService = ReturnType<typeof createAuthService>;

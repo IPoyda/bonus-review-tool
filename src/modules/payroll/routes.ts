@@ -2,10 +2,10 @@ import { Router, type RequestHandler } from 'express';
 
 import { rateLimit } from '../../middlewares/rate-limit.js';
 import type { Role } from '../../shared/types.js';
-import type { createExportController } from './controllers/export.controller.js';
+import type { ExportController } from './controllers/export.controller.js';
 
 export function createPayrollRouter(
-  exports: ReturnType<typeof createExportController>,
+  exports: ExportController,
   deps: {
     authenticate: RequestHandler;
     requireRole: (...roles: Role[]) => RequestHandler;

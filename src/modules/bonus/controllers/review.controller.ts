@@ -2,11 +2,16 @@ import type { RequestHandler } from 'express';
 import { z } from 'zod';
 
 import { AppError } from '../../../shared/errors.js';
-import type { createReviewService } from '../services/review.service.js';
+import type { ReviewService } from '../services/review.service.js';
 
 const SheetQuery = z.object({ search: z.string().optional() });
 
-export function createReviewController(reviews: ReturnType<typeof createReviewService>) {
+export interface ReviewController {
+  readonly sheet: RequestHandler;
+  readonly history: RequestHandler<{ allocationId: string }>;
+}
+
+export function createReviewController(reviews: ReviewService): ReviewController {
   const sheet: RequestHandler = async (req, res) => {
     if (req.principal === undefined) {
       throw new AppError('UNAUTHENTICATED', 'Authentication required');

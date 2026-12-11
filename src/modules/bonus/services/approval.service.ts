@@ -7,7 +7,11 @@ import { type Allocation, type AllocationDto, historyEntry, toAllocationDto } fr
 import { withinSalaryCap, withinTeamBudget } from '../model/rules.js';
 import type { BonusServiceDeps } from './deps.js';
 
-export function createApprovalService(deps: BonusServiceDeps) {
+export interface ApprovalService {
+  approve(principal: Principal, allocationIdParam: string, expectedVersion: number): Promise<AllocationDto>;
+}
+
+export function createApprovalService(deps: BonusServiceDeps): ApprovalService {
   const repo = deps.repository;
   const notFound = () => new AppError('NOT_FOUND', 'Allocation not found');
 

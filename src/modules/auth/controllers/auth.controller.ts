@@ -7,7 +7,14 @@ import type { AuthService } from '../services/auth.service.js';
 
 const DevLoginBody = z.object({ userId: z.string() }).strict();
 
-export function createAuthController(auth: AuthService, options: { secureCookies: boolean }) {
+export interface AuthController {
+  readonly devUsers: RequestHandler;
+  readonly devLogin: RequestHandler;
+  readonly logout: RequestHandler;
+  readonly me: RequestHandler;
+}
+
+export function createAuthController(auth: AuthService, options: { secureCookies: boolean }): AuthController {
   const cookie = (maxAgeSeconds: number): CookieOptions => ({
     httpOnly: true,
     sameSite: 'strict',

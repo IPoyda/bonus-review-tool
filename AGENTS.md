@@ -60,6 +60,7 @@ Details are in [`docs/architecture.md`](docs/architecture.md) and [ADR-0001](doc
   - Controllers do HTTP and DTO work only.
   - Services do authorization, rules and transactions.
   - `model/` is pure (no I/O).
+- **Services and controllers are factory functions that return a named, exported interface**, e.g. `createAllocationService(deps): AllocationService`. No classes, no DI container, no `ReturnType<typeof create…>`. Lint enforces it ([ADR-0008](docs/adr/0008-factories-with-named-interfaces.md)).
 - **`shared/` holds no business logic.**
 
 ## Security rules (non-negotiable)

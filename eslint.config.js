@@ -161,9 +161,22 @@ export default defineConfig(
           selector: "ImportSpecifier[imported.name='sql'][local.name!='sql']",
           message: 'Import `sql` under its own name so the SQL-safety rules can see it (S2).',
         },
+        {
+          selector:
+            "TSTypeReference[typeName.name='ReturnType'] > TSTypeParameterInstantiation > TSTypeQuery:matches([exprName.name=/^create[A-Z]/], [exprName.right.name=/^create[A-Z]/])",
+          message:
+            'Use the named interface that the factory declares as its return type, not ReturnType<typeof create…> (SPEC-018, ADR-0008).',
+        },
       ],
       'no-restricted-imports': ['error', { paths: MODULE_IMPORT_PATHS }],
     },
+  },
+  {
+    files: [
+      'src/modules/*/{services,controllers}/**/*.ts',
+      'test/fixtures/boundaries/modules/*/{services,controllers}/**/*.ts',
+    ],
+    rules: { '@typescript-eslint/explicit-module-boundary-types': 'error' },
   },
   ...tableOwnership,
   {

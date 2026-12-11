@@ -76,6 +76,8 @@ routes.ts ──► controllers/ ──► services/ ──► model/
 | `model/` | Hold entities, value objects and pure rule functions (BR1–BR3) | Do I/O of any kind |
 | `repositories/` | Run SQL through Kysely and map rows to models (money ↔ cents) | Apply business rules |
 
+Services and controllers are factory functions. Each takes its dependencies in one typed `deps` object and returns a named, exported interface. Consumers depend on that interface, never on `ReturnType<typeof create…>`. There are no classes and no DI container ([ADR-0008](adr/0008-factories-with-named-interfaces.md)).
+
 ## 4. Request flow: saving a bonus
 
 ```mermaid

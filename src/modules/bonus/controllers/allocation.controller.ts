@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { AppError } from '../../../shared/errors.js';
 import { parseMoneyInput } from '../../../shared/money.js';
 import type { Principal } from '../../../shared/types.js';
-import type { createAllocationService } from '../services/allocation.service.js';
-import type { createApprovalService } from '../services/approval.service.js';
+import type { AllocationService } from '../services/allocation.service.js';
+import type { ApprovalService } from '../services/approval.service.js';
 
 const SaveBody = z
   .object({
@@ -24,10 +24,15 @@ const principalOf = (principal: Principal | undefined): Principal => {
   return principal;
 };
 
+export interface AllocationController {
+  readonly save: RequestHandler<{ employeeId: string }>;
+  readonly approve: RequestHandler<{ allocationId: string }>;
+}
+
 export function createAllocationController(services: {
-  allocations: ReturnType<typeof createAllocationService>;
-  approvals: ReturnType<typeof createApprovalService>;
-}) {
+  readonly allocations: AllocationService;
+  readonly approvals: ApprovalService;
+}): AllocationController {
   const save: RequestHandler<{ employeeId: string }> = async (req, res) => {
     const body = SaveBody.parse(req.body);
     const amountCents = parseMoneyInput(body.amount);

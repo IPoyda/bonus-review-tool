@@ -5,7 +5,11 @@ export interface ReadinessReport {
   readonly results: readonly CheckResult[];
 }
 
-export function createReadinessService(checks: readonly HealthCheck[], timeoutMs = 2000) {
+export interface ReadinessService {
+  evaluate(): Promise<ReadinessReport>;
+}
+
+export function createReadinessService(checks: readonly HealthCheck[], timeoutMs = 2000): ReadinessService {
   const run = async (check: HealthCheck): Promise<CheckStatus> => {
     let timer: NodeJS.Timeout | undefined;
     const timeout = new Promise<CheckStatus>((resolve) => {
@@ -33,5 +37,3 @@ export function createReadinessService(checks: readonly HealthCheck[], timeoutMs
     },
   };
 }
-
-export type ReadinessService = ReturnType<typeof createReadinessService>;

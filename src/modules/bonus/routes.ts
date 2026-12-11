@@ -1,8 +1,8 @@
 import { Router, type RequestHandler } from 'express';
 
 import type { Role } from '../../shared/types.js';
-import type { createAllocationController } from './controllers/allocation.controller.js';
-import type { createReviewController } from './controllers/review.controller.js';
+import type { AllocationController } from './controllers/allocation.controller.js';
+import type { ReviewController } from './controllers/review.controller.js';
 
 export interface BonusRouteDeps {
   readonly authenticate: RequestHandler;
@@ -10,8 +10,8 @@ export interface BonusRouteDeps {
 }
 
 export function createBonusRouter(
-  allocations: ReturnType<typeof createAllocationController>,
-  reviews: ReturnType<typeof createReviewController>,
+  allocations: AllocationController,
+  reviews: ReviewController,
   deps: BonusRouteDeps,
 ): Router {
   const router = Router();

@@ -33,7 +33,11 @@ export interface PayrollServiceDeps {
   readonly logger: Logger;
 }
 
-export function createPayrollService(deps: PayrollServiceDeps) {
+export interface PayrollService {
+  exportCsv(principal: Principal, requestedCycle?: string): Promise<{ filename: string; body: string }>;
+}
+
+export function createPayrollService(deps: PayrollServiceDeps): PayrollService {
   async function resolveCycle(requested: string | undefined): Promise<CycleId> {
     const notFound = new AppError('NOT_FOUND', 'Bonus cycle not found');
     if (requested === undefined) {
